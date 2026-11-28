@@ -1,6 +1,6 @@
 {
   "version": "v6.9.0",
-  "date": "2026-11-28T13:36:43.924Z",
+  "date": "2026-11-28T14:45:13.433Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -63,8 +63,7 @@
       "profil": "Puissant/Rond",
       "emplacements": [
         "g_e6_d_pos_1",
-        "g_e6_d_pos_2",
-        "g_e6_d_pos_3"
+        "g_e6_d_pos_2"
       ]
     },
     {
@@ -524,6 +523,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1791219086733",
+      "domaine": "Terrassous château Mosset",
+      "region": "Roussillon",
+      "millesime": "",
+      "couleur": "Rosé",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "idArchive": "1795877113424_ngxuz",
+      "dateSortie": "2026-11-28T14:45:13.424Z",
+      "note": 0
+    },
     {
       "id": "1791218537072",
       "domaine": "Closerie les alisiers petit chablis",
