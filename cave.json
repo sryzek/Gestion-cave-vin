@@ -1,6 +1,6 @@
 {
   "version": "v6.9.0",
-  "date": "2026-11-29T10:19:04.895Z",
+  "date": "2026-11-29T11:14:34.125Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -101,7 +101,6 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e9_d_pos_2",
         "g_e9_d_pos_3"
       ],
       "eff_color": "Rosé",
@@ -522,6 +521,20 @@
     }
   ],
   "history": [
+    {
+      "id": "1791548935207",
+      "domaine": "Secret de chaix",
+      "region": "Loire",
+      "millesime": "",
+      "couleur": "Effervescent",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "eff_color": "Rosé",
+      "eff_type": "Brut",
+      "idArchive": "1795950874122_l57sy",
+      "dateSortie": "2026-11-29T11:14:34.122Z",
+      "note": 0
+    },
     {
       "id": "1794660868141",
       "domaine": "Michel Edelzwicker",
