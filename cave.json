@@ -1,6 +1,6 @@
 {
   "version": "v6.9.0",
-  "date": "2026-11-28T14:45:13.433Z",
+  "date": "2026-11-29T10:19:04.895Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -483,7 +483,6 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e2_d_pos_5",
         "g_e2_g_pos_1",
         "g_e2_g_pos_2",
         "g_e2_g_pos_3",
@@ -523,6 +522,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1794660868141",
+      "domaine": "Michel Edelzwicker",
+      "region": "Alsace ",
+      "millesime": "2025",
+      "couleur": "Blanc",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "idArchive": "1795947544889_z5lop",
+      "dateSortie": "2026-11-29T10:19:04.889Z",
+      "note": 0
+    },
     {
       "id": "1791219086733",
       "domaine": "Terrassous château Mosset",
