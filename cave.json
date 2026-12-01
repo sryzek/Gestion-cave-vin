@@ -1,6 +1,6 @@
 {
   "version": "v6.9.0",
-  "date": "2026-11-29T11:14:34.125Z",
+  "date": "2026-12-01T20:04:19.408Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -298,7 +298,6 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e10_d_pos_1",
         "g_e10_d_pos_2",
         "g_e10_d_pos_4",
         "g_e10_g_pos_4",
@@ -521,6 +520,20 @@
     }
   ],
   "history": [
+    {
+      "id": "1793629107672",
+      "domaine": "Domaine de Foujoin",
+      "region": "Vouvray",
+      "millesime": "",
+      "couleur": "Effervescent",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "eff_color": "Blanc",
+      "eff_type": "Brut",
+      "idArchive": "1796155459404_9gbo6",
+      "dateSortie": "2026-12-01T20:04:19.404Z",
+      "note": 0
+    },
     {
       "id": "1791548935207",
       "domaine": "Secret de chaix",
