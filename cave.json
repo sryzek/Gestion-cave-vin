@@ -1,6 +1,6 @@
 {
   "version": "v6.9.0",
-  "date": "2026-12-01T20:04:19.408Z",
+  "date": "2026-12-02T18:21:26.085Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -39,18 +39,6 @@
       "profil": "Fruité/Vif",
       "emplacements": [
         "g_e7_g_pos_1"
-      ]
-    },
-    {
-      "id": "1791218992826",
-      "domaine": "Clairet cave de quinsac",
-      "region": "Bordeaux ",
-      "millesime": "2025",
-      "couleur": "Rosé",
-      "envergure": "Dégustation",
-      "profil": "Fruité/Vif",
-      "emplacements": [
-        "g_e7_g_pos_3"
       ]
     },
     {
@@ -520,6 +508,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1791218992826",
+      "domaine": "Clairet cave de quinsac",
+      "region": "Bordeaux ",
+      "millesime": "2025",
+      "couleur": "Rosé",
+      "envergure": "Dégustation",
+      "profil": "Fruité/Vif",
+      "idArchive": "1796235686073_h2xqo",
+      "dateSortie": "2026-12-02T18:21:26.073Z",
+      "note": 0
+    },
     {
       "id": "1793629107672",
       "domaine": "Domaine de Foujoin",
