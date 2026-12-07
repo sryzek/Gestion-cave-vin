@@ -1,6 +1,6 @@
 {
   "version": "v6.9.0",
-  "date": "2026-12-02T18:22:35.995Z",
+  "date": "2026-12-07T17:53:07.889Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -79,20 +79,6 @@
         "g_e1_g_pos_1",
         "g_e1_g_pos_2"
       ]
-    },
-    {
-      "id": "1791548935207",
-      "domaine": "Secret de chaix",
-      "region": "Loire",
-      "millesime": "",
-      "couleur": "Effervescent",
-      "envergure": "Détente",
-      "profil": "Fruité/Vif",
-      "emplacements": [
-        "g_e9_d_pos_3"
-      ],
-      "eff_color": "Rosé",
-      "eff_type": "Brut"
     },
     {
       "id": "1792169076072",
@@ -506,6 +492,20 @@
     }
   ],
   "history": [
+    {
+      "id": "1791548935207",
+      "domaine": "Secret de chaix",
+      "region": "Loire",
+      "millesime": "",
+      "couleur": "Effervescent",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "eff_color": "Rosé",
+      "eff_type": "Brut",
+      "idArchive": "1796665987874_usksr",
+      "dateSortie": "2026-12-07T17:53:07.875Z",
+      "note": 0
+    },
     {
       "id": "1793630189310",
       "domaine": "Cocteaux parcelle 22",
