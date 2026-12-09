@@ -1,6 +1,6 @@
 {
   "version": "v6.9.0",
-  "date": "2026-12-08T20:24:29.691Z",
+  "date": "2026-12-09T19:45:39.598Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -271,7 +271,6 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e10_d_pos_2",
         "g_e10_d_pos_4",
         "g_e10_g_pos_4",
         "g_e9_g_pos_1"
@@ -491,6 +490,20 @@
     }
   ],
   "history": [
+    {
+      "id": "1793629107672",
+      "domaine": "Domaine de Foujoin",
+      "region": "Vouvray",
+      "millesime": "",
+      "couleur": "Effervescent",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "eff_color": "Blanc",
+      "eff_type": "Brut",
+      "idArchive": "1796845539592_4en4v",
+      "dateSortie": "2026-12-09T19:45:39.593Z",
+      "note": 0
+    },
     {
       "id": "1791219587930",
       "domaine": "Terrassous Villare Juliani",
