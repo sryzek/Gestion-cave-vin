@@ -143,7 +143,54 @@
         .liste-scrollable { max-height: 45vh; overflow-y: auto; border-top: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6; margin: 12px 0; }
         .vin-row { padding: 15px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 14px; }
         .vin-row:active { background-color: #f1f1f1; }
-        .date-maj-banner { background-color: #fff3cd; color: #856404; padding: 8px 15px; font-size: 12px; text-align: center; border-bottom: 1px solid #ffeeba; margin-bottom: 15px; border-radius: 6px; font-weight: bold; }
+
+        .date-maj-banner {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 10px 15px;
+            font-size: 12px;
+            text-align: center;
+            border: 1px solid #ffeeba;
+            margin: 0 auto 15px auto;
+            max-width: 800px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+        }
+        .date-maj-banner.sync-ok {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+        .date-maj-banner.sync-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        .date-maj-banner.sync-local {
+            background-color: #fff3cd;
+            color: #856404;
+            border-color: #ffeeba;
+        }
+        .btn-sync-retry {
+            background-color: #c0392b;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+        .btn-sync-retry:active {
+            opacity: 0.85;
+        }
 
         .tooltip-flottant {
             position: fixed;
@@ -201,7 +248,7 @@
 <body>
 
     <header>
-        <h1>🍷 Ma Cave <span style="font-size: 10px; opacity: 0.7;">v7.0.0</span></h1>
+        <h1>🍷 Ma Cave <span style="font-size: 10px; opacity: 0.7;">v7.1.0</span></h1>
         <div class="header-actions">
             <button class="header-btn" onclick="configurerGitHub()" title="Configurer GitHub (Sync Cloud)">☁️</button>
             <button class="header-btn" onclick="exporterJSON()" title="Sauvegarder en local">💾</button>
@@ -213,8 +260,9 @@
         <!-- ONGLET : MA CAVE (INVENTAIRE & DASHBOARD) -->
         <section id="tab-macave" class="tab-content active">
             
-            <div id="date-maj-container" class="date-maj-banner">
-                Dernière synchro des données : <span id="date-maj-valeur">---</span>
+            <div id="date-maj-container" class="date-maj-banner sync-local">
+                <span id="date-maj-texte">Dernière synchro des données : <span id="date-maj-valeur">---</span></span>
+                <button id="btn-sync-retry" class="btn-sync-retry" onclick="forcerEnvoiGitHub()">🔄 Envoyer sur GitHub</button>
             </div>
 
             <div class="section-title" style="max-width: 800px; margin: 0 auto 12px auto;">📊 Tableau de Bord</div>
@@ -582,17 +630,20 @@
             });
         }
 
+        const APP_VERSION = 'v7.1.0';
         const STORAGE_KEY = 'ryzek_cave_a_vin_data';
         const HISTORY_KEY = 'ryzek_cave_a_vin_history';
         const DATE_MAJ_KEY = 'ryzek_cave_maj'; 
         const GITHUB_CONFIG_KEY = 'ryzek_github_config';
+        const DIRTY_KEY = 'ryzek_cave_dirty';
+        const BACKUP_PRE_SYNC_KEY = 'ryzek_cave_backup_pre_sync';
         
         let wineInventory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
         let wineHistory = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
         let sessionInventaire = []; 
         const CURRENT_YEAR = 2026;
 
-        // --- CONFIGURATION GITHUB ---
+        // --- CONFIGURATION GITHUB & ÉTAT DE SYNCHRO ---
         function getGitHubConfig() {
             return JSON.parse(localStorage.getItem(GITHUB_CONFIG_KEY)) || {
                 owner: '',      
@@ -601,6 +652,31 @@
                 path: 'cave.json', 
                 token: ''       
             };
+        }
+
+        function isGitHubConfigured() {
+            const conf = getGitHubConfig();
+            return Boolean(conf.token && conf.owner && conf.repo);
+        }
+
+        function isDirty() {
+            return localStorage.getItem(DIRTY_KEY) === 'true';
+        }
+
+        function setDirty(val) {
+            localStorage.setItem(DIRTY_KEY, val ? 'true' : 'false');
+        }
+
+        function formatDateFR(isoStr) {
+            if (!isoStr) return 'Inconnue';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return 'Inconnue';
+            return d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function compterBouteilles(inventoryList) {
+            if (!Array.isArray(inventoryList)) return 0;
+            return inventoryList.reduce((acc, w) => acc + (Array.isArray(w.emplacements) ? w.emplacements.length : 0), 0);
         }
 
         function configurerGitHub() {
@@ -629,6 +705,7 @@
             const conf = getGitHubConfig();
             if (!conf.token || !conf.owner || !conf.repo) {
                 console.log("GitHub non configuré, utilisation du localStorage local.");
+                afficherDateMaj('local');
                 return;
             }
 
@@ -666,7 +743,7 @@
                     throw new Error("Contenu Base64 absent de la réponse GitHub.");
                 }
 
-                // Décodage direct du Base64 en UTF-8 via TextDecoder (évite le 2e fetch sur raw.githubusercontent.com bloqué par CORS)
+                // Décodage direct du Base64 en UTF-8 via TextDecoder
                 const cleanBase64 = fileData.content.replace(/\s/g, '');
                 const binaryString = atob(cleanBase64);
                 const bytes = new Uint8Array(binaryString.length);
@@ -677,10 +754,52 @@
                 const remoteData = JSON.parse(jsonString);
 
                 if (remoteData.inventory) {
+                    // --- GARDE-FOU ANTI-ÉCRASEMENT ---
+                    const localDateStr = localStorage.getItem(DATE_MAJ_KEY);
+                    const remoteDateStr = remoteData.date || null;
+                    const localTime = localDateStr ? new Date(localDateStr).getTime() : 0;
+                    const remoteTime = remoteDateStr ? new Date(remoteDateStr).getTime() : 0;
+                    const hasLocalData = (wineInventory.length > 0 || wineHistory.length > 0);
+                    const localIsNewer = hasLocalData && localTime > 0 && (remoteTime === 0 || localTime > remoteTime + 2000);
+                    const localIsDirty = hasLocalData && isDirty();
+
+                    if (localIsNewer || localIsDirty) {
+                        const nbLocal = compterBouteilles(wineInventory);
+                        const nbRemote = compterBouteilles(remoteData.inventory);
+                        const msgConflit =
+                            `⚠️ PROTECTION ANTI-ÉCRASEMENT\n\n` +
+                            `Vos données locales semblent plus récentes ou non synchronisées :\n` +
+                            `• Cet appareil : ${formatDateFR(localDateStr)} (${nbLocal} btl)\n` +
+                            `• Sur GitHub : ${formatDateFR(remoteDateStr)} (${nbRemote} btl)\n\n` +
+                            `Cliquez sur OK pour GARDER vos données locales et les envoyer sur GitHub.\n` +
+                            `Cliquez sur Annuler pour ÉCRASER avec la version GitHub (une copie de secours sera conservée en local).`;
+
+                        if (confirm(msgConflit)) {
+                            await sauvegarderSurGitHub();
+                            renderMaCave();
+                            renderCellar('cave-visuelle-ranger', 'arrivages');
+                            return;
+                        } else {
+                            // Sauvegarde de secours avant écrasement
+                            try {
+                                localStorage.setItem(BACKUP_PRE_SYNC_KEY, JSON.stringify({
+                                    backupDate: new Date().toISOString(),
+                                    localDate: localDateStr,
+                                    inventory: wineInventory,
+                                    history: wineHistory
+                                }));
+                            } catch (backupErr) {
+                                console.warn("Impossible de créer le backup pre-sync :", backupErr);
+                            }
+                        }
+                    }
+
                     wineInventory = remoteData.inventory;
                     wineHistory = remoteData.history || [];
                     
+                    setDirty(false);
                     saveToLocalStorage(remoteData.date || new Date().toISOString(), false);
+                    afficherDateMaj('ok');
                     
                     renderMaCave();
                     renderCellar('cave-visuelle-ranger', 'arrivages');
@@ -688,13 +807,17 @@
                 }
             } catch (err) {
                 console.error("Échec de la synchro GitHub :", err);
-                alert(`🔍 DEBUG LECTURE (v7.0.0) :\nURL: ${url}\nToken: ${cleanToken.substring(0, 4)}... (Taille: ${cleanToken.length} chars)\nOwner: [${cleanOwner}]\nRepo: [${cleanRepo}]\nErreur: ${err.message}`);
+                afficherDateMaj('error');
+                alert(`🔍 DEBUG LECTURE (${APP_VERSION}) :\nURL: ${url}\nToken: ${cleanToken.substring(0, 4)}... (Taille: ${cleanToken.length} chars)\nOwner: [${cleanOwner}]\nRepo: [${cleanRepo}]\nErreur: ${err.message}`);
             }
         }
 
         async function sauvegarderSurGitHub() {
             const conf = getGitHubConfig();
-            if (!conf.token || !conf.owner || !conf.repo) return; 
+            if (!conf.token || !conf.owner || !conf.repo) {
+                afficherDateMaj('local');
+                return false;
+            }
 
             const cleanToken = conf.token.replace(/[^a-zA-Z0-9_]/g, '');
             const cleanOwner = conf.owner.trim();
@@ -703,8 +826,8 @@
             const cleanBranch = (conf.branch || 'main').trim();
             const url = `https://api.github.com/repos/${cleanOwner}/${cleanRepo}/contents/${cleanPath}`;
             
-            const exportDate = new Date().toISOString();
-            const exportData = { version: "v7.0.0", date: exportDate, inventory: wineInventory, history: wineHistory };
+            const exportDate = localStorage.getItem(DATE_MAJ_KEY) || new Date().toISOString();
+            const exportData = { version: APP_VERSION, date: exportDate, inventory: wineInventory, history: wineHistory };
             
             const jsonString = JSON.stringify(exportData, null, 2);
             const utf8Bytes = new TextEncoder().encode(jsonString);
@@ -753,17 +876,40 @@
                     const errText = await putRes.text();
                     throw new Error(`HTTP ${putRes.status} - ${errText}`);
                 }
+
+                setDirty(false);
+                afficherDateMaj('ok');
                 console.log("Données sauvegardées sur GitHub avec succès !");
+                return true;
             } catch (err) {
                 console.error("Erreur de sauvegarde GitHub :", err);
-                alert(`🔍 DEBUG ÉCRITURE (v7.0.0) :\nURL: ${url}\nToken taille: ${cleanToken.length}\nSHA existant: ${sha ? 'Oui' : 'Non'}\nErreur: ${err.message}`);
+                setDirty(true);
+                afficherDateMaj('error');
+                alert(`🔍 DEBUG ÉCRITURE (${APP_VERSION}) :\nURL: ${url}\nToken taille: ${cleanToken.length}\nSHA existant: ${sha ? 'Oui' : 'Non'}\nErreur: ${err.message}`);
+                return false;
+            }
+        }
+
+        async function forcerEnvoiGitHub() {
+            const btn = document.getElementById('btn-sync-retry');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '⏳ Envoi en cours...';
+            }
+            const ok = await sauvegarderSurGitHub();
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '🔄 Envoyer sur GitHub';
+            }
+            if (ok) {
+                alert("✅ Données envoyées sur GitHub avec succès !");
             }
         }
 
         // Sauvegarde locale uniquement (bouton disquette 💾)
         function exporterJSON() {
             const exportDate = new Date().toISOString();
-            const exportData = { version: "v7.0.0", date: exportDate, inventory: wineInventory, history: wineHistory };
+            const exportData = { version: APP_VERSION, date: exportDate, inventory: wineInventory, history: wineHistory };
             const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
             a.download = `ma_cave_ryzek_complete_${exportDate.slice(0,10)}.json`;
@@ -776,23 +922,43 @@
             localStorage.setItem(HISTORY_KEY, JSON.stringify(wineHistory));
             const dateToSave = overrideDate || new Date().toISOString();
             localStorage.setItem(DATE_MAJ_KEY, dateToSave);
-            afficherDateMaj();
 
             if (triggerGitHub) {
-                sauvegarderSurGitHub();
+                if (isGitHubConfigured()) {
+                    setDirty(true);
+                    afficherDateMaj('error');
+                    sauvegarderSurGitHub();
+                } else {
+                    afficherDateMaj('local');
+                }
+            } else {
+                afficherDateMaj();
             }
         }
 
-        function afficherDateMaj() {
+        function afficherDateMaj(syncState = null) {
+            const banner = document.getElementById('date-maj-container');
+            const texteEl = document.getElementById('date-maj-texte');
+            const btnRetry = document.getElementById('btn-sync-retry');
+            if (!banner || !texteEl) return;
+
             const maj = localStorage.getItem(DATE_MAJ_KEY);
-            const el = document.getElementById('date-maj-valeur');
-            if (el) {
-                if (maj) {
-                    const d = new Date(maj);
-                    el.innerText = d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute:'2-digit' });
-                } else {
-                    el.innerText = "Inconnue (Première session)";
-                }
+            const dateFormatee = maj ? formatDateFR(maj) : "Inconnue (Première session)";
+
+            banner.classList.remove('sync-ok', 'sync-error', 'sync-local');
+
+            if (!isGitHubConfigured()) {
+                banner.classList.add('sync-local');
+                texteEl.innerHTML = `Mode local — Dernière sauvegarde : <span id="date-maj-valeur">${dateFormatee}</span>`;
+                if (btnRetry) btnRetry.style.display = 'none';
+            } else if (syncState === 'error' || isDirty()) {
+                banner.classList.add('sync-error');
+                texteEl.innerHTML = `⚠️ Modifications locales non envoyées (modif : <span id="date-maj-valeur">${dateFormatee}</span>)`;
+                if (btnRetry) btnRetry.style.display = 'inline-block';
+            } else {
+                banner.classList.add('sync-ok');
+                texteEl.innerHTML = `✅ Synchronisé avec GitHub le <span id="date-maj-valeur">${dateFormatee}</span>`;
+                if (btnRetry) btnRetry.style.display = 'none';
             }
         }
 
@@ -896,9 +1062,10 @@
                     if (importedData.inventory) {
                         wineInventory = importedData.inventory;
                         wineHistory = importedData.history || [];
-                        saveToLocalStorage(importedData.date || new Date().toISOString());
+                        saveToLocalStorage(importedData.date || new Date().toISOString(), true);
                         alert("Restauration réussie !");
-                        location.reload(); 
+                        renderMaCave();
+                        renderCellar('cave-visuelle-ranger', 'arrivages');
                     }
                 } catch (error) { alert("Erreur : " + error.message); }
             };
@@ -943,818 +1110,4 @@
                 activeFilters[category] = null; if(element) element.classList.remove('active');
             } else {
                 if(element) element.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-                activeFilters[category] = value; if(element) element.classList.add('active');
-            }
-            renderDeboucher();
-        }
-
-        function testAccordMets(wine, metType) {
-            if (!metType) return true;
-            if (metType === 'ViandeRougeLegere') return (wine.couleur === 'Rouge' && wine.profil === 'Fruité/Vif');
-            if (metType === 'Gibier') return (wine.couleur === 'Rouge' && wine.profil === 'Puissant/Rond');
-            if (metType === 'Volaille') return (wine.couleur === 'Rouge' && wine.profil === 'Fruité/Vif') || (wine.couleur === 'Blanc' && wine.profil === 'Puissant/Rond');
-            if (metType === 'Poisson') return (wine.couleur === 'Blanc' && wine.profil === 'Fruité/Vif');
-            if (metType === 'Fromage') return (wine.couleur === 'Rouge' && wine.profil === 'Puissant/Rond');
-            if (metType === 'Aperitif') return wine.couleur === 'Rosé' || (wine.couleur === 'Effervescent' && wine.eff_type === 'Brut') || (wine.couleur === 'Blanc' && wine.profil === 'Fruité/Vif') || (wine.profil === 'Moelleux/Liquoreux');
-            if (metType === 'Dessert') return wine.couleur === 'Effervescent' || wine.profil === 'Moelleux/Liquoreux';
-            return false;
-        }
-
-        function renderDeboucher() {
-            const container = document.getElementById('wine-results');
-            container.innerHTML = '';
-            const winesWithMaturity = wineInventory.map(w => ({ ...w, maturite: calculerMaturite(w) })).filter(w => w.emplacements && w.emplacements.length > 0);
-
-            const filteredWines = winesWithMaturity.filter(wine => {
-                let match = true;
-                if (activeFilters.mets) {
-                    match = testAccordMets(wine, activeFilters.mets);
-                } else {
-                    if (activeFilters.couleur && wine.couleur !== activeFilters.couleur) match = false;
-                    if (activeFilters.envergure && wine.envergure !== activeFilters.envergure) match = false;
-                    if (activeFilters.profil && wine.profil !== activeFilters.profil) match = false;
-                }
-                return match;
-            });
-
-            if (filteredWines.length === 0) container.innerHTML = `<p style="text-align:center; padding: 20px; color: var(--text-muted);">Aucune bouteille.</p>`;
-
-            filteredWines.forEach(wine => {
-                const stock = wine.emplacements.length;
-                let tagCouleur = wine.couleur === 'Effervescent' && wine.eff_color ? `🍾 ${wine.eff_color} ${wine.eff_type}` : wine.couleur;
-                
-                const card = document.createElement('div');
-                card.className = 'wine-card';
-                card.innerHTML = `
-                    <div>
-                        <div class="wine-header">
-                            <div>
-                                <div class="wine-title">${wine.domaine} <span class="maturity-icon">${wine.maturite.icone}</span></div>
-                                <div class="wine-region" style="font-weight:bold; color:#555;">${wine.millesime || 'NV'} - ${wine.region || ''}</div>
-                            </div>
-                            <div style="background:var(--primary-color);color:white;padding:3px 8px;border-radius:12px;font-weight:bold;">${stock}</div>
-                        </div>
-                        <div class="wine-tags">
-                            <span class="tag">${tagCouleur}</span>
-                            <span class="tag">${wine.envergure || 'N/A'}</span>
-                            <span class="tag">${wine.profil || 'N/A'}</span>
-                        </div>
-                    </div>
-                    <button class="btn-info" onclick="ouvrirPicking('${wine.id}', 'deboucher')">📍 Localiser</button>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function createSuggestionCard(motive, wine, fromTab) {
-            const card = document.createElement('div');
-            card.className = 'suggestion-card';
-            card.innerHTML = `
-                <div class="suggestion-motive">${motive}</div>
-                <div style="font-weight:bold; font-size: 15px;">${wine.domaine}</div>
-                <div style="font-size:12px; color:#666; margin-bottom:10px;">${wine.millesime || 'NV'} - ${wine.emplacements.length} btl(s)</div>
-                <button class="btn-info" style="padding:8px; font-size:12px;" onclick="ouvrirPicking('${wine.id}', '${fromTab}')">📍 Prélever</button>
-            `;
-            return card;
-        }
-
-        function getToutesLesPositionsOccupees() {
-            let occupees = new Set();
-            wineInventory.forEach(w => w.emplacements.forEach(emp => occupees.add(emp)));
-            return occupees;
-        }
-
-        function getOrderedSlots() {
-            let slots = [];
-            topologie.forEach(bloc => {
-                let cap = bloc.type === 'extensible' ? 1000 : bloc.capacite;
-                for(let p=1; p<=cap; p++) slots.push(`${bloc.id}_pos_${p}`);
-            });
-            return slots;
-        }
-
-        document.getElementById('couleur').addEventListener('change', (e) => {
-            document.getElementById('effervescent-options').style.display = (e.target.value === 'Effervescent') ? 'block' : 'none';
-        });
-
-        document.getElementById('inv-new-couleur').addEventListener('change', (e) => {
-            document.getElementById('inv-effervescent-options').style.display = (e.target.value === 'Effervescent') ? 'block' : 'none';
-        });
-
-        function lancerAllocationAuto() { lancerAllocation(null); }
-        function allocationClicManuel(cibleId) { lancerAllocation(cibleId); }
-
-        function lancerAllocation(cibleId = null) {
-            const domaine = document.getElementById('domaine').value;
-            if (!domaine) return alert("Renseignez le nom du domaine.");
-            const qty = parseInt(document.getElementById('quantite').value, 10) || 1;
-            const occ = getToutesLesPositionsOccupees();
-            const freeSlots = getOrderedSlots().filter(s => !occ.has(s));
-
-            if (freeSlots.length < qty) return alert(`⚠️ Manque ${qty - freeSlots.length} place(s).`);
-
-            pendingSlots = cibleId ? freeSlots.slice(freeSlots.indexOf(cibleId), freeSlots.indexOf(cibleId) + qty) : freeSlots.slice(0, qty);
-            document.getElementById('arrivage-banner').style.display = 'flex';
-            document.getElementById('arrivage-banner-text').innerText = `${qty} emplacement(s) réservé(s) en JAUNE.`;
-            renderCellar('cave-visuelle-ranger', 'arrivages');
-        }
-
-        function annulerAllocation() {
-            pendingSlots = [];
-            document.getElementById('arrivage-banner').style.display = 'none';
-            renderCellar('cave-visuelle-ranger', 'arrivages');
-        }
-
-        // --- GESTION DES DOUBLONS ---
-        
-        function findVinExistant(domaineStr, millesimeStr) {
-            if (!domaineStr) return null;
-            const cleanDomaine = domaineStr.trim().toLowerCase();
-            const cleanMillesime = (millesimeStr || "").toString().trim();
-
-            return wineInventory.find(w => 
-                w.domaine.trim().toLowerCase() === cleanDomaine && 
-                (w.millesime || "").toString().trim() === cleanMillesime
-            );
-        }
-
-        function validerAllocation() {
-            if (pendingSlots.length === 0) return;
-            
-            const domaineSaisi = document.getElementById('domaine').value;
-            const regionSaisie = document.getElementById('region').value;
-            const millesimeSaisi = document.getElementById('millesime').value;
-            const couleur = document.getElementById('couleur').value;
-            
-            // 1. Recherche du doublon
-            const vinExistant = findVinExistant(domaineSaisi, millesimeSaisi);
-
-            if (vinExistant) {
-                // 2A. Cas du doublon détecté -> Demande de confirmation
-                const msg = `Le vin "${vinExistant.domaine}" (${vinExistant.millesime || 'NV'}) existe déjà dans votre cave (actuellement ${vinExistant.emplacements.length} bouteille(s)).\n\nVoulez-vous fusionner ce nouvel arrivage avec la fiche existante ?\n\n(OK = Fusionner / Annuler = Créer une nouvelle fiche distincte)`;
-                
-                if (confirm(msg)) {
-                    // Fusion : on ajoute les nouveaux slots à l'existant
-                    vinExistant.emplacements.push(...pendingSlots);
-                    
-                    // On met à jour les autres champs au cas où
-                    vinExistant.region = regionSaisie; 
-                    vinExistant.envergure = document.getElementById('envergure').value;
-                    vinExistant.profil = document.getElementById('profil').value;
-                    
-                    if (couleur === 'Effervescent') {
-                        vinExistant.eff_color = document.querySelector('input[name="eff_color"]:checked').value;
-                        vinExistant.eff_type = document.querySelector('input[name="eff_type"]:checked').value;
-                    }
-                    
-                    finaliserAllocation();
-                    return;
-                }
-            }
-            
-            // 2B. Cas normal (Création) OU Forçage de création suite au "Annuler" du confirm()
-            const newWine = {
-                id: Date.now().toString(),
-                domaine: domaineSaisi,
-                region: regionSaisie,
-                millesime: millesimeSaisi,
-                couleur: couleur,
-                envergure: document.getElementById('envergure').value,
-                profil: document.getElementById('profil').value,
-                emplacements: [...pendingSlots]
-            };
-            
-            if (couleur === 'Effervescent') {
-                newWine.eff_color = document.querySelector('input[name="eff_color"]:checked').value;
-                newWine.eff_type = document.querySelector('input[name="eff_type"]:checked').value;
-            }
-            
-            wineInventory.push(newWine);
-            finaliserAllocation();
-        }
-        
-        function finaliserAllocation() {
-            saveToLocalStorage(); 
-            document.getElementById('wine-form').reset();
-            document.getElementById('effervescent-options').style.display = 'none';
-            annulerAllocation(); 
-        }
-
-        let originTabForPicking = 'macave';
-
-        function ouvrirPicking(idVin, originTab = 'macave') {
-            pickingWineId = idVin;
-            originTabForPicking = originTab;
-            
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.getElementById('tab-deboucher').classList.add('active'); 
-            
-            document.getElementById('recherche-view').style.display = 'none';
-            document.getElementById('picking-view').style.display = 'block';
-            window.scrollTo(0, 0);
-            renderCellar('cave-visuelle-picking', 'picking');
-        }
-
-        function fermerPicking(isTabSwitch = false) {
-            pickingWineId = null;
-            document.getElementById('picking-view').style.display = 'none';
-            document.getElementById('recherche-view').style.display = 'block';
-            
-            if (!isTabSwitch) {
-                if(originTabForPicking === 'macave'){
-                    document.querySelectorAll('.nav-item')[0].click();
-                } else {
-                    renderDeboucher(); 
-                }
-            }
-        }
-
-        function extraireBouteille(slotId) {
-            const wine = wineInventory.find(w => w.id === pickingWineId);
-            if (!wine) return;
-            if (confirm("Confirmer la sortie de cette bouteille vers les Archives ?")) {
-                const archiveEntry = { ...wine, idArchive: Date.now().toString() + '_' + Math.random().toString(36).substr(2, 5), dateSortie: new Date().toISOString(), note: 0 };
-                delete archiveEntry.emplacements; 
-                wineHistory.unshift(archiveEntry); 
-
-                wine.emplacements = wine.emplacements.filter(e => e !== slotId);
-                if (wine.emplacements.length === 0) wineInventory = wineInventory.filter(w => w.id !== pickingWineId);
-                
-                saveToLocalStorage();
-
-                if (wine.emplacements && wine.emplacements.length > 0) {
-                    renderCellar('cave-visuelle-picking', 'picking'); 
-                } else {
-                    fermerPicking(); 
-                }
-            }
-        }
-
-        // --- LOGIQUE INVENTAIRE TACTILE ---
-
-        function ouvrirModalInventaire(slotId, vinId) {
-            document.getElementById('modal-inv-slot').value = slotId;
-            document.getElementById('modal-inv-titre').textContent = "Emplacement " + slotId.replace(/_/g, ' ').replace('pos', 'N°');
-            
-            const btnVider = document.getElementById('btn-inv-vider');
-            const btnRemplacer = document.getElementById('btn-inv-remplacer');
-
-            if (vinId) {
-                const vin = wineInventory.find(w => w.id === vinId);
-                document.getElementById('modal-inv-vinid').value = vinId;
-                document.getElementById('modal-inv-vin').textContent = vin ? `Bouteille : ${vin.domaine} (${vin.millesime || 'NV'})` : "Erreur";
-                btnVider.style.display = 'block';
-                btnRemplacer.textContent = "🔄 Remplacer le vin";
-            } else {
-                document.getElementById('modal-inv-vinid').value = "";
-                document.getElementById('modal-inv-vin').textContent = "Actuellement : Vide";
-                btnVider.style.display = 'none';
-                btnRemplacer.textContent = "➕ Placer un vin ici";
-            }
-            document.getElementById('modal-inventaire').style.display = 'flex';
-        }
-
-        function invValider() {
-            const slotId = document.getElementById('modal-inv-slot').value;
-            if(!sessionInventaire.includes(slotId)) sessionInventaire.push(slotId);
-            fermerModal('modal-inventaire');
-            renderCellar('cave-visuelle-inventaire', 'inventaire'); 
-        }
-
-        function invVider() {
-            const slotId = document.getElementById('modal-inv-slot').value;
-            const vinId = document.getElementById('modal-inv-vinid').value;
-            
-            if (vinId) {
-                const wine = wineInventory.find(w => w.id === vinId);
-                if (wine) {
-                    wine.emplacements = wine.emplacements.filter(e => e !== slotId);
-                    if (wine.emplacements.length === 0) {
-                        wineInventory = wineInventory.filter(w => w.id !== vinId);
-                    }
-                }
-                saveToLocalStorage();
-            }
-            
-            if(!sessionInventaire.includes(slotId)) sessionInventaire.push(slotId);
-            fermerModal('modal-inventaire');
-            renderCellar('cave-visuelle-inventaire', 'inventaire');
-        }
-
-        function invOuvrirChoix() {
-            fermerModal('modal-inventaire');
-            document.getElementById('inv-search-vin').value = '';
-            filtrerChoixVin();
-            document.getElementById('modal-choix-vin').style.display = 'flex';
-        }
-
-        function filtrerChoixVin() {
-            const q = document.getElementById('inv-search-vin').value.toLowerCase();
-            const container = document.getElementById('inv-liste-vins');
-            container.innerHTML = '';
-            
-            let filtered = wineInventory.filter(w => (w.domaine + ' ' + (w.millesime||'')).toLowerCase().includes(q));
-            filtered.sort((a,b) => a.domaine.localeCompare(b.domaine));
-            
-            if(filtered.length === 0) {
-                container.innerHTML = '<div style="padding:15px; color:#888; text-align:center;">Aucun vin existant trouvé.<br><span style="font-size:12px;">Cliquez sur "➕ Créer un nouveau vin" ci-dessus pour l\'ajouter.</span></div>';
-                return;
-            }
-
-            filtered.forEach(w => {
-                const d = document.createElement('div');
-                d.className = 'vin-row';
-                d.innerHTML = `<strong>${w.domaine}</strong> <span style="color:#555;">(${w.millesime || 'NV'})</span> - <span style="font-size:12px;">${w.couleur}</span>`;
-                d.onclick = () => invRemplacerPar(w.id);
-                container.appendChild(d);
-            });
-        }
-
-        function invRemplacerPar(nouveauVinId) {
-            const slotId = document.getElementById('modal-inv-slot').value;
-            const ancienVinId = document.getElementById('modal-inv-vinid').value;
-            
-            if (ancienVinId && ancienVinId !== nouveauVinId) {
-                const oldWine = wineInventory.find(w => w.id === ancienVinId);
-                if (oldWine) {
-                    oldWine.emplacements = oldWine.emplacements.filter(e => e !== slotId);
-                    if (oldWine.emplacements.length === 0) wineInventory = wineInventory.filter(w => w.id !== ancienVinId);
-                }
-            }
-            
-            if (ancienVinId !== nouveauVinId) {
-                const newWine = wineInventory.find(w => w.id === nouveauVinId);
-                if (newWine && !newWine.emplacements.includes(slotId)) {
-                    newWine.emplacements.push(slotId);
-                }
-                saveToLocalStorage(); 
-            }
-
-            if(!sessionInventaire.includes(slotId)) sessionInventaire.push(slotId);
-            fermerModal('modal-choix-vin');
-            renderCellar('cave-visuelle-inventaire', 'inventaire');
-        }
-
-        function invOuvrirNouveauVin() {
-            const rechercheEnCours = document.getElementById('inv-search-vin').value.trim();
-            const slotId = document.getElementById('modal-inv-slot').value;
-
-            fermerModal('modal-choix-vin');
-            document.getElementById('inv-new-wine-form').reset();
-            document.getElementById('inv-effervescent-options').style.display = 'none';
-            document.getElementById('modal-inv-new-slot-label').textContent = "Emplacement cible : " + slotId.replace(/_/g, ' ').replace('pos', 'N°');
-
-            if (rechercheEnCours) {
-                document.getElementById('inv-new-domaine').value = rechercheEnCours;
-            }
-
-            document.getElementById('modal-inv-nouveau-vin').style.display = 'flex';
-            document.getElementById('inv-new-domaine').focus();
-        }
-
-        function invValiderNouveauVin() {
-            const domaineSaisi = document.getElementById('inv-new-domaine').value.trim();
-            if (!domaineSaisi) {
-                alert("Veuillez renseigner le Domaine / Nom du Vin.");
-                document.getElementById('inv-new-domaine').focus();
-                return;
-            }
-
-            const slotId = document.getElementById('modal-inv-slot').value;
-            const ancienVinId = document.getElementById('modal-inv-vinid').value;
-            const regionSaisie = document.getElementById('inv-new-region').value.trim();
-            const millesimeSaisi = document.getElementById('inv-new-millesime').value.trim();
-            const couleur = document.getElementById('inv-new-couleur').value;
-            const envergure = document.getElementById('inv-new-envergure').value;
-            const profil = document.getElementById('inv-new-profil').value;
-
-            // Vérification anti-doublon (Domaine + Millésime)
-            const vinExistant = findVinExistant(domaineSaisi, millesimeSaisi);
-
-            if (vinExistant) {
-                const msg = `Le vin "${vinExistant.domaine}" (${vinExistant.millesime || 'NV'}) existe déjà dans votre cave (actuellement ${vinExistant.emplacements.length} bouteille(s)).\n\nVoulez-vous fusionner cette bouteille avec la fiche existante ?\n\n(OK = Fusionner / Annuler = Créer une nouvelle fiche distincte)`;
-                if (confirm(msg)) {
-                    // Retirer l'ancien vin de cet emplacement si différent
-                    if (ancienVinId && ancienVinId !== vinExistant.id) {
-                        const oldWine = wineInventory.find(w => w.id === ancienVinId);
-                        if (oldWine) {
-                            oldWine.emplacements = oldWine.emplacements.filter(e => e !== slotId);
-                            if (oldWine.emplacements.length === 0) wineInventory = wineInventory.filter(w => w.id !== ancienVinId);
-                        }
-                    }
-
-                    if (!vinExistant.emplacements.includes(slotId)) {
-                        vinExistant.emplacements.push(slotId);
-                    }
-                    if (regionSaisie) vinExistant.region = regionSaisie;
-                    vinExistant.envergure = envergure;
-                    vinExistant.profil = profil;
-                    if (couleur === 'Effervescent') {
-                        vinExistant.eff_color = document.querySelector('input[name="inv_eff_color"]:checked').value;
-                        vinExistant.eff_type = document.querySelector('input[name="inv_eff_type"]:checked').value;
-                    }
-
-                    saveToLocalStorage();
-                    if (!sessionInventaire.includes(slotId)) sessionInventaire.push(slotId);
-                    fermerModal('modal-inv-nouveau-vin');
-                    renderCellar('cave-visuelle-inventaire', 'inventaire');
-                    return;
-                }
-            }
-
-            // Retirer l'ancien vin de cet emplacement s'il y en avait un
-            if (ancienVinId) {
-                const oldWine = wineInventory.find(w => w.id === ancienVinId);
-                if (oldWine) {
-                    oldWine.emplacements = oldWine.emplacements.filter(e => e !== slotId);
-                    if (oldWine.emplacements.length === 0) {
-                        wineInventory = wineInventory.filter(w => w.id !== ancienVinId);
-                    }
-                }
-            }
-
-            // Création de la nouvelle fiche vin affectée à cet emplacement
-            const newWine = {
-                id: Date.now().toString(),
-                domaine: domaineSaisi,
-                region: regionSaisie,
-                millesime: millesimeSaisi,
-                couleur: couleur,
-                envergure: envergure,
-                profil: profil,
-                emplacements: [slotId]
-            };
-
-            if (couleur === 'Effervescent') {
-                newWine.eff_color = document.querySelector('input[name="inv_eff_color"]:checked').value;
-                newWine.eff_type = document.querySelector('input[name="inv_eff_type"]:checked').value;
-            }
-
-            wineInventory.push(newWine);
-            saveToLocalStorage();
-
-            if (!sessionInventaire.includes(slotId)) sessionInventaire.push(slotId);
-            fermerModal('modal-inv-nouveau-vin');
-            renderCellar('cave-visuelle-inventaire', 'inventaire');
-        }
-
-        function fermerModal(id) { document.getElementById(id).style.display = 'none'; }
-
-        let invTooltipTimer;
-        let isInvInspecting = false;
-        let invStartX = 0;
-        let invStartY = 0;
-
-        function initInventoryTouchLogic() {
-            const container = document.getElementById('cave-visuelle-inventaire');
-            if(!container) return;
-
-            function updateTooltip(x, y) {
-                const elem = document.elementFromPoint(x, y);
-                if (!elem) return;
-                const target = elem.closest('.case-grille, .pastille');
-                const tooltip = document.getElementById('tooltip-inventaire');
-
-                if (target && target.hasAttribute('data-slot-id')) {
-                    const vinId = target.getAttribute('data-vin-id');
-                    const slotId = target.getAttribute('data-slot-id');
-                    const slotName = slotId.replace(/_/g, ' ').replace('pos', 'N°');
-
-                    if (vinId && vinId !== "null" && vinId !== "") {
-                        const vin = wineInventory.find(w => w.id === vinId);
-                        if(vin) {
-                            tooltip.innerHTML = `<strong style="color:#f1c40f; font-size:14px;">${vin.domaine}</strong><br><span style="font-size:12px;">${vin.millesime || 'NV'} - ${vin.couleur}</span><br><span style="font-size:11px; color:#95a5a6; margin-top:6px; display:block;">${slotName}</span>`;
-                        }
-                    } else {
-                        tooltip.innerHTML = `<strong style="color:#bdc3c7; font-size:14px;">Emplacement Vide</strong><br><span style="font-size:11px; color:#95a5a6; margin-top:6px; display:block;">${slotName}</span>`;
-                    }
-                    
-                    tooltip.style.left = x + 'px';
-                    tooltip.style.top = (y - 15) + 'px';
-                    tooltip.style.display = 'block';
-                } else {
-                    tooltip.style.display = 'none';
-                }
-            }
-
-            container.addEventListener('touchstart', (e) => {
-                invStartX = e.touches[0].clientX;
-                invStartY = e.touches[0].clientY;
-                isInvInspecting = false;
-                
-                invTooltipTimer = setTimeout(() => {
-                    isInvInspecting = true;
-                    if (navigator.vibrate) navigator.vibrate(40);
-                    updateTooltip(e.touches[0].clientX, e.touches[0].clientY);
-                }, 300); 
-            }, {passive: true});
-
-            container.addEventListener('touchmove', (e) => {
-                if (isInvInspecting) {
-                    e.preventDefault(); 
-                    updateTooltip(e.touches[0].clientX, e.touches[0].clientY);
-                } else {
-                    if (Math.abs(e.touches[0].clientY - invStartY) > 10 || Math.abs(e.touches[0].clientX - invStartX) > 10) {
-                        clearTimeout(invTooltipTimer);
-                    }
-                }
-            }, {passive: false});
-
-            container.addEventListener('touchend', (e) => {
-                clearTimeout(invTooltipTimer);
-                document.getElementById('tooltip-inventaire').style.display = 'none';
-
-                if (!isInvInspecting) {
-                    const touch = e.changedTouches[0];
-                    const elem = document.elementFromPoint(touch.clientX, touch.clientY);
-                    if(elem) {
-                        const target = elem.closest('.case-grille, .pastille');
-                        if (target && target.hasAttribute('data-slot-id')) {
-                            const slotId = target.getAttribute('data-slot-id');
-                            const vinId = target.getAttribute('data-vin-id');
-                            ouvrirModalInventaire(slotId, (vinId && vinId !== "null" && vinId !== "") ? vinId : null);
-                        }
-                    }
-                }
-                isInvInspecting = false;
-            });
-
-            container.addEventListener('mousedown', (e) => {
-                invStartX = e.clientX; invStartY = e.clientY;
-                isInvInspecting = false;
-                invTooltipTimer = setTimeout(() => {
-                    isInvInspecting = true;
-                    updateTooltip(e.clientX, e.clientY);
-                }, 300);
-            });
-            container.addEventListener('mousemove', (e) => {
-                if (isInvInspecting) { e.preventDefault(); updateTooltip(e.clientX, e.clientY); } 
-                else if (Math.abs(e.clientY - invStartY) > 10 || Math.abs(e.clientX - invStartX) > 10) clearTimeout(invTooltipTimer);
-            });
-            container.addEventListener('mouseup', (e) => {
-                clearTimeout(invTooltipTimer);
-                document.getElementById('tooltip-inventaire').style.display = 'none';
-                if (!isInvInspecting) {
-                    const target = e.target.closest('.case-grille, .pastille');
-                    if (target && target.hasAttribute('data-slot-id')) {
-                        const vinId = target.getAttribute('data-vin-id');
-                        ouvrirModalInventaire(target.getAttribute('data-slot-id'), (vinId && vinId !== "null" && vinId !== "") ? vinId : null);
-                    }
-                }
-                isInvInspecting = false;
-            });
-        }
-
-        function renderCellar(containerId, mode) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-            container.innerHTML = '';
-            const mapEmplacements = {};
-            wineInventory.forEach(vin => vin.emplacements.forEach(empStr => mapEmplacements[empStr] = vin));
-
-            const etagesGarage = {}; const escBlocs = [];
-            topologie.forEach(bloc => {
-                if (bloc.groupe === "Garage") {
-                    if(!etagesGarage[bloc.etage]) etagesGarage[bloc.etage] = [];
-                    etagesGarage[bloc.etage].push(bloc);
-                } else { escBlocs.push(bloc); }
-            });
-
-            const secGarage = document.createElement('div'); secGarage.className = 'groupe-cave';
-            secGarage.innerHTML = `<h2>📍 Garage (De Haut en Bas)</h2><div class="conteneur-blocs"></div>`;
-            container.appendChild(secGarage);
-            const cg = secGarage.querySelector('.conteneur-blocs');
-            Object.keys(etagesGarage).sort((a,b) => b - a).forEach(etage => {
-                const ligne = document.createElement('div'); ligne.className = 'etage-complet';
-                etagesGarage[etage].forEach(bloc => ligne.appendChild(creerHTMLBloc(bloc, mode, mapEmplacements)));
-                cg.appendChild(ligne);
-            });
-
-            const secEsc = document.createElement('div'); secEsc.className = 'groupe-cave';
-            secEsc.innerHTML = `<h2>📍 Sous l'escalier</h2><div class="conteneur-blocs"></div>`;
-            container.appendChild(secEsc);
-            const ce = secEsc.querySelector('.conteneur-blocs');
-            escBlocs.forEach(bloc => ce.appendChild(creerHTMLBloc(bloc, mode, mapEmplacements)));
-        }
-
-        function creerHTMLBloc(bloc, mode, mapEmplacements) {
-            const divBloc = document.createElement('div'); divBloc.className = `bloc`;
-            divBloc.innerHTML = `<h3>${bloc.nom}</h3>`;
-            const grille = document.createElement('div'); grille.className = `grille-vins`; 
-            let nbCases = bloc.capacite;
-            
-            if (bloc.type === 'extensible') {
-                let maxPos = 0;
-                Object.keys(mapEmplacements).forEach(slotId => {
-                    if (slotId.startsWith(bloc.id + '_pos_')) { let pos = parseInt(slotId.split('_pos_')[1]); if (pos > maxPos) maxPos = pos; }
-                });
-                pendingSlots.forEach(slotId => {
-                    if (slotId.startsWith(bloc.id + '_pos_')) { let pos = parseInt(slotId.split('_pos_')[1]); if (pos > maxPos) maxPos = pos; }
-                });
-                nbCases = Math.max(bloc.baseCapacite, maxPos + (mode === 'arrivages' ? 5 : 0));
-            }
-
-            for (let i = 1; i <= nbCases; i++) {
-                const slotId = `${bloc.id}_pos_${i}`;
-                const caseDiv = document.createElement('div');
-                const vinOccupe = mapEmplacements[slotId];
-                
-                if (mode === 'arrivages') {
-                    if (pendingSlots.includes(slotId)) {
-                        caseDiv.className = 'pastille jaune'; caseDiv.title = "Réservé";
-                    } else if (vinOccupe) {
-                        caseDiv.className = `pastille ${vinOccupe.couleur.toLowerCase().replace('é','e')}`; caseDiv.title = vinOccupe.domaine;
-                    } else {
-                        caseDiv.className = 'case-grille'; caseDiv.onclick = () => allocationClicManuel(slotId);
-                    }
-                } 
-                else if (mode === 'picking') {
-                    if (vinOccupe && vinOccupe.id === pickingWineId) {
-                        caseDiv.className = 'pastille bleue'; caseDiv.title = "Extraire !"; caseDiv.onclick = () => extraireBouteille(slotId);
-                    } else if (vinOccupe) { caseDiv.className = `pastille grise`;
-                    } else { caseDiv.className = 'case-grille'; caseDiv.style.cursor = 'default'; caseDiv.style.borderColor = '#eee'; }
-                }
-                else if (mode === 'inventaire') {
-                    const estVerifie = sessionInventaire.includes(slotId);
-                    if (vinOccupe) {
-                        caseDiv.className = `pastille ${vinOccupe.couleur.toLowerCase().replace('é','e')} ${estVerifie ? 'verifie' : ''}`;
-                    } else {
-                        caseDiv.className = `case-grille ${estVerifie ? 'verifie-vide' : ''}`;
-                    }
-                    if(estVerifie) caseDiv.innerHTML = '✓';
-                    
-                    caseDiv.setAttribute('data-slot-id', slotId);
-                    caseDiv.setAttribute('data-vin-id', vinOccupe ? vinOccupe.id : '');
-                    caseDiv.oncontextmenu = (e) => e.preventDefault(); 
-                }
-                
-                grille.appendChild(caseDiv);
-            }
-            divBloc.appendChild(grille); return divBloc;
-        }
-
-        document.getElementById('search-cave').addEventListener('input', renderMaCave);
-
-        function renderMaCave() {
-            let totaux = { Rouge: 0, Blanc: 0, Rosé: 0, Effervescent: 0 };
-            let countTotal = 0;
-            let occGarage = 0;
-            let occEsc = 0;
-
-            wineInventory.forEach(wine => {
-                const qte = wine.emplacements.length;
-                countTotal += qte;
-                if(totaux[wine.couleur] !== undefined) totaux[wine.couleur] += qte;
-                
-                wine.emplacements.forEach(emp => {
-                    if(emp.startsWith('g_')) occGarage++;
-                    if(emp.startsWith('esc_')) occEsc++;
-                });
-            });
-
-            document.getElementById('kpi-total').innerText = countTotal;
-            document.getElementById('kpi-refs').innerText = wineInventory.length;
-
-            if (countTotal > 0) {
-                document.getElementById('pb-rouge').style.width = `${(totaux.Rouge / countTotal) * 100}%`;
-                document.getElementById('pb-blanc').style.width = `${(totaux.Blanc / countTotal) * 100}%`;
-                document.getElementById('pb-rose').style.width = `${(totaux.Rosé / countTotal) * 100}%`;
-                document.getElementById('pb-eff').style.width = `${(totaux.Effervescent / countTotal) * 100}%`;
-            } else {
-                ['rouge','blanc','rose','eff'].forEach(c => document.getElementById(`pb-${c}`).style.width = '0%');
-            }
-            
-            document.getElementById('txt-rouge').innerText = totaux.Rouge;
-            document.getElementById('txt-blanc').innerText = totaux.Blanc;
-            document.getElementById('txt-rose').innerText = totaux.Rosé;
-            document.getElementById('txt-eff').innerText = totaux.Effervescent;
-
-            const pctGarage = Math.min(100, occGarage); 
-            document.getElementById('pb-occ-garage').style.width = `${pctGarage}%`;
-            document.getElementById('txt-occ-garage').innerText = `${pctGarage}%`;
-            
-            document.getElementById('txt-occ-esc').innerText = `${occEsc} btl`;
-            document.getElementById('pb-occ-esc').style.width = occEsc > 0 ? '100%' : '0%'; 
-
-            const caroussel = document.getElementById('dashboard-carousel');
-            caroussel.innerHTML = '';
-            const winesWithMaturity = wineInventory.map(w => ({ ...w, maturite: calculerMaturite(w) })).filter(w => w.emplacements && w.emplacements.length > 0);
-            
-            const suggUrgence = winesWithMaturity.find(w => w.maturite.statut === 'urgence');
-            if(suggUrgence) caroussel.appendChild(createSuggestionCard("A boire d'urgence", suggUrgence, 'macave'));
-            const suggApogee = winesWithMaturity.find(w => w.maturite.statut === 'apogee' && w.envergure === 'Dégustation');
-            if(suggApogee) caroussel.appendChild(createSuggestionCard("Grand cru à l'apogée", suggApogee, 'macave'));
-            const suggDétente = winesWithMaturity.find(w => w.maturite.statut === 'apogee' && w.envergure === 'Détente');
-            if(suggDétente && !suggUrgence) caroussel.appendChild(createSuggestionCard("Prêt pour ce soir", suggDétente, 'macave'));
-
-            if (caroussel.innerHTML === '') caroussel.innerHTML = '<div style="font-size:13px; color:#888; padding:10px;">Laissez vieillir vos bouteilles tranquillement.</div>';
-
-            const list = document.getElementById('inventory-list');
-            const searchInput = document.getElementById('search-cave').value.toLowerCase().trim();
-            list.innerHTML = '';
-            
-            let filteredInventory = [...wineInventory];
-            if (searchInput !== '') {
-                filteredInventory = filteredInventory.filter(w => `${w.domaine} ${w.region} ${w.millesime} ${w.couleur}`.toLowerCase().includes(searchInput));
-            }
-            filteredInventory.sort((a,b) => a.domaine.localeCompare(b.domaine));
-
-            if (filteredInventory.length === 0) {
-                list.innerHTML = `<p style="text-align:center; padding: 20px; color: var(--text-muted); grid-column: 1 / -1;">Aucun vin trouvé.</p>`;
-                return;
-            }
-
-            filteredInventory.forEach(wine => {
-                let infosSupp = (wine.couleur === 'Effervescent' && wine.eff_color) ? ` - ${wine.eff_color} ${wine.eff_type}` : "";
-                const item = document.createElement('div');
-                item.className = 'wine-card';
-                item.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                        <div>
-                            <div class="wine-title" style="font-size: 15px;">${wine.domaine}</div>
-                            <div class="wine-region" style="font-weight:bold; color:#555;">${wine.millesime || 'NV'} - ${wine.region || 'Région NC'}</div>
-                        </div>
-                        <div style="background:var(--primary-color);color:white;padding:3px 8px;border-radius:12px;font-weight:bold;">${wine.emplacements.length}</div>
-                    </div>
-                    <div class="wine-tags" style="margin-top: 5px;">
-                        <span class="tag">${wine.couleur}${infosSupp}</span>
-                    </div>
-                    <div style="display:flex; gap:10px; margin-top:10px;">
-                        <button class="btn-info" onclick="clonerVin('${wine.id}')" style="flex:1; padding:6px; font-size:12px;">🔄 Cloner</button>
-                        <button class="btn-danger" style="flex:1; padding:6px; font-size:12px;" onclick="if(confirm('Supprimer de la base de données ?')){ wineInventory = wineInventory.filter(w => w.id !== '${wine.id}'); saveToLocalStorage(); renderMaCave(); }">🗑️ Supprimer</button>
-                    </div>
-                `;
-                list.appendChild(item);
-            });
-        }
-
-        function renderArchives() {
-            const list = document.getElementById('archives-list');
-            list.innerHTML = '';
-            if (wineHistory.length === 0) {
-                list.innerHTML = `<p style="text-align:center; padding: 20px; color: var(--text-muted); grid-column: 1 / -1;">Aucune dégustation enregistrée.</p>`;
-                return;
-            }
-
-            wineHistory.forEach((archive) => {
-                let infosSupp = (archive.couleur === 'Effervescent' && archive.eff_color) ? ` - ${archive.eff_color} ${archive.eff_type}` : "";
-                const dateFormatee = new Date(archive.dateSortie).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-                let starsHtml = '';
-                for (let i = 1; i <= 5; i++) starsHtml += `<span class="${(i <= archive.note) ? 'active' : ''}" onclick="noterArchive('${archive.idArchive}', ${i})">★</span>`;
-
-                const item = document.createElement('div');
-                item.className = 'wine-card';
-                item.innerHTML = `
-                    <div>
-                        <div class="wine-header" style="margin-bottom: 8px;">
-                            <div>
-                                <div class="wine-title" style="font-size: 15px;">${archive.domaine}</div>
-                                <div class="wine-region" style="font-weight:bold; color:#555;">${archive.millesime || 'NV'} - Sortie le ${dateFormatee}</div>
-                            </div>
-                        </div>
-                        <div class="wine-tags" style="margin-bottom: 12px;">
-                            <span class="tag">${archive.couleur}${infosSupp}</span>
-                        </div>
-                        <div style="background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #e1e4e8;">
-                            <div style="font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #555;">Ma Note :</div>
-                            <div class="rating-stars">${starsHtml}</div>
-                        </div>
-                    </div>
-                    <button class="btn-warning" onclick="reintegrerErreur('${archive.idArchive}')" style="margin-top: 10px;">↩️ Oups, erreur (Réintégrer)</button>
-                `;
-                list.appendChild(item);
-            });
-        }
-
-        function noterArchive(idArchive, note) {
-            const archive = wineHistory.find(a => a.idArchive === idArchive);
-            if (archive) { archive.note = note; saveToLocalStorage(); renderArchives(); }
-        }
-
-        function reintegrerErreur(idArchive) {
-            const archive = wineHistory.find(a => a.idArchive === idArchive);
-            if (!archive) return;
-            if (confirm(`Voulez-vous vraiment annuler la sortie de : ${archive.domaine} ?`)) {
-                wineHistory = wineHistory.filter(a => a.idArchive !== idArchive);
-                saveToLocalStorage();
-                document.querySelectorAll('.nav-item')[2].click();
-                preRemplirFormulaire(archive);
-                document.getElementById('quantite').value = 1;
-                window.scrollTo(0, 0);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            // Nettoyage silencieux de l'ancienne clé API Gemini démontée
-            localStorage.removeItem('gemini_api_key');
-
-            afficherDateMaj();
-            chargerDepuisGitHub().then(() => {
-                renderCellar('cave-visuelle-ranger', 'arrivages');
-                renderMaCave(); 
-            });
-            initInventoryTouchLogic(); 
-        });
-    </script>
-</body>
-</html>
+                activeFilters[category] =
