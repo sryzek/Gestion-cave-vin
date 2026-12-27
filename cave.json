@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:58:28.807Z",
+  "date": "2026-12-27T16:58:35.183Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -562,7 +562,8 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e7_d_pos_1"
+        "g_e7_d_pos_1",
+        "g_e2_d_pos_1"
       ]
     },
     {
@@ -595,8 +596,7 @@
         "g_e4_g_pos_4",
         "g_e4_g_pos_5",
         "g_e3_g_pos_4",
-        "g_e3_g_pos_5",
-        "g_e2_d_pos_1"
+        "g_e3_g_pos_5"
       ]
     }
   ],
