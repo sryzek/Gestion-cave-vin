@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:41:03.863Z",
+  "date": "2026-12-27T16:42:41.063Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -406,7 +406,6 @@
       "emplacements": [
         "g_e10_g_pos_5",
         "g_e9_d_pos_5",
-        "g_e9_g_pos_5",
         "g_e9_g_pos_4"
       ],
       "eff_color": "Blanc",
@@ -519,6 +518,18 @@
       ],
       "eff_color": "Blanc",
       "eff_type": "Brut"
+    },
+    {
+      "id": "1798389761063",
+      "domaine": "Chateau Valmy",
+      "region": "Roussillon",
+      "millesime": "2024",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "emplacements": [
+        "g_e9_g_pos_5"
+      ]
     }
   ],
   "history": [
