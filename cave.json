@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T17:10:33.927Z",
+  "date": "2026-12-27T17:24:52.222Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -664,6 +664,23 @@
         "g_e1_g_pos_2",
         "g_e1_g_pos_3",
         "g_e1_g_pos_4"
+      ]
+    },
+    {
+      "id": "1798392292216",
+      "domaine": "Domaine de Vezian",
+      "region": "Roussillon ",
+      "millesime": "2025",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "emplacements": [
+        "esc_vrac_pos_32",
+        "esc_vrac_pos_33",
+        "esc_vrac_pos_34",
+        "esc_vrac_pos_35",
+        "esc_vrac_pos_36",
+        "esc_vrac_pos_37"
       ]
     }
   ],
