@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:43:31.069Z",
+  "date": "2026-12-27T16:45:07.785Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -529,6 +529,18 @@
       "profil": "Puissant/Rond",
       "emplacements": [
         "g_e9_g_pos_5"
+      ]
+    },
+    {
+      "id": "1798389907784",
+      "domaine": "Wolfberger",
+      "region": "Alsace",
+      "millesime": "2024",
+      "couleur": "Blanc",
+      "envergure": "Dégustation",
+      "profil": "Moelleux/Liquoreux",
+      "emplacements": [
+        "g_e8_d_pos_4"
       ]
     }
   ],
