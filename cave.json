@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:46:28.887Z",
+  "date": "2026-12-27T16:47:39.398Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -541,6 +541,18 @@
       "profil": "Moelleux/Liquoreux",
       "emplacements": [
         "g_e8_d_pos_4"
+      ]
+    },
+    {
+      "id": "1798390059397",
+      "domaine": "Voilier des Paulilles",
+      "region": "Roussillon",
+      "millesime": "2025",
+      "couleur": "Blanc",
+      "envergure": "Dégustation",
+      "profil": "Fruité/Vif",
+      "emplacements": [
+        "g_e8_g_pos_5"
       ]
     }
   ],
