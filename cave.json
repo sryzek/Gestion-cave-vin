@@ -1,6 +1,6 @@
 {
-  "version": "v6.9.0",
-  "date": "2026-12-09T19:45:39.598Z",
+  "version": "v7.1.0",
+  "date": "2026-12-27T16:29:01.075Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -192,7 +192,8 @@
         "esc_casier_pos_4",
         "esc_casier_pos_5",
         "esc_casier_pos_6",
-        "esc_casier_pos_7"
+        "esc_casier_pos_7",
+        "g_e10_d_pos_1"
       ]
     },
     {
