@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T17:00:48.687Z",
+  "date": "2026-12-27T17:02:49.547Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -600,6 +600,18 @@
         "g_e4_g_pos_5",
         "g_e3_g_pos_4",
         "g_e3_g_pos_5"
+      ]
+    },
+    {
+      "id": "1798390969547",
+      "domaine": "Clos Saint Martin",
+      "region": "Madiran",
+      "millesime": "2019",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "emplacements": [
+        "g_e7_g_pos_2"
       ]
     }
   ],
