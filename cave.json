@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:59:55.373Z",
+  "date": "2026-12-27T17:00:48.687Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -74,8 +74,7 @@
       "envergure": "Dégustation",
       "profil": "Puissant/Rond",
       "emplacements": [
-        "g_e1_g_pos_1",
-        "g_e1_g_pos_2"
+        "g_e1_g_pos_1"
       ]
     },
     {
