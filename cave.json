@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:29:01.075Z",
+  "date": "2026-12-27T16:30:18.337Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -192,8 +192,7 @@
         "esc_casier_pos_4",
         "esc_casier_pos_5",
         "esc_casier_pos_6",
-        "esc_casier_pos_7",
-        "g_e10_d_pos_1"
+        "esc_casier_pos_7"
       ]
     },
     {
@@ -487,6 +486,18 @@
       "profil": "Moelleux/Liquoreux",
       "emplacements": [
         "g_e10_d_pos_3"
+      ]
+    },
+    {
+      "id": "1798389018335",
+      "domaine": "P. Adnet & Fils",
+      "region": "Champagne",
+      "millesime": "",
+      "couleur": "Blanc",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "emplacements": [
+        "g_e10_d_pos_1"
       ]
     }
   ],
