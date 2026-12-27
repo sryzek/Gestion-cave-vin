@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:37:59.235Z",
+  "date": "2026-12-27T16:39:33.866Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -505,6 +505,20 @@
         "g_e9_d_pos_2",
         "g_e9_d_pos_3"
       ]
+    },
+    {
+      "id": "1798389573865",
+      "domaine": "Vouvray",
+      "region": "Vouvray",
+      "millesime": "",
+      "couleur": "Effervescent",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "emplacements": [
+        "g_e9_d_pos_4"
+      ],
+      "eff_color": "Blanc",
+      "eff_type": "Brut"
     }
   ],
   "history": [
