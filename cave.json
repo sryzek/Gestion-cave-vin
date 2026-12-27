@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T17:02:49.547Z",
+  "date": "2026-12-27T17:04:31.386Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -612,6 +612,18 @@
       "profil": "Puissant/Rond",
       "emplacements": [
         "g_e7_g_pos_2"
+      ]
+    },
+    {
+      "id": "1798391071381",
+      "domaine": "Chateau Tauzies",
+      "region": "Gaillac",
+      "millesime": "2020",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "emplacements": [
+        "g_e3_g_pos_1"
       ]
     }
   ],
