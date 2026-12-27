@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:55:32.773Z",
+  "date": "2026-12-27T16:56:38.048Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -369,7 +369,6 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e4_g_pos_3",
         "g_e4_g_pos_4",
         "g_e3_d_pos_1",
         "g_e3_d_pos_2",
@@ -582,6 +581,18 @@
         "g_e5_g_pos_5",
         "g_e4_g_pos_1",
         "g_e4_g_pos_2"
+      ]
+    },
+    {
+      "id": "1798390598047",
+      "domaine": "Chateau Paranchere",
+      "region": "Bordeaux",
+      "millesime": "2024",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Fruité/Vif",
+      "emplacements": [
+        "g_e4_g_pos_3"
       ]
     }
   ],
