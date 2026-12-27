@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:33:38.830Z",
+  "date": "2026-12-27T16:36:18.960Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -272,7 +272,6 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e10_g_pos_4",
         "g_e9_g_pos_1"
       ],
       "eff_color": "Blanc",
@@ -491,6 +490,18 @@
         "g_e10_d_pos_4",
         "g_e10_d_pos_5",
         "g_e10_g_pos_2"
+      ]
+    },
+    {
+      "id": "1798389378960",
+      "domaine": "Château Morange",
+      "region": "Saint Croix du Mont",
+      "millesime": "2020",
+      "couleur": "Blanc",
+      "envergure": "Dégustation",
+      "profil": "Moelleux/Liquoreux",
+      "emplacements": [
+        "g_e10_g_pos_4"
       ]
     }
   ],
