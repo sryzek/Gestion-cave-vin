@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:58:35.183Z",
+  "date": "2026-12-27T16:58:42.871Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -563,7 +563,8 @@
       "profil": "Fruité/Vif",
       "emplacements": [
         "g_e7_d_pos_1",
-        "g_e2_d_pos_1"
+        "g_e2_d_pos_1",
+        "g_e2_d_pos_2"
       ]
     },
     {
