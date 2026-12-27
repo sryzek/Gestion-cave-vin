@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T17:05:57.314Z",
+  "date": "2026-12-27T17:09:13.249Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -636,6 +636,20 @@
       "profil": "Moelleux/Liquoreux",
       "emplacements": [
         "g_e1_d_pos_1"
+      ]
+    },
+    {
+      "id": "1798391353245",
+      "domaine": "MJG Briu",
+      "region": "Pays d'Oc",
+      "millesime": "2025",
+      "couleur": "Blanc",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "emplacements": [
+        "g_e1_d_pos_3",
+        "g_e1_d_pos_4",
+        "g_e1_d_pos_5"
       ]
     }
   ],
