@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T17:04:31.386Z",
+  "date": "2026-12-27T17:05:57.314Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -624,6 +624,18 @@
       "profil": "Puissant/Rond",
       "emplacements": [
         "g_e3_g_pos_1"
+      ]
+    },
+    {
+      "id": "1798391157314",
+      "domaine": "Banyuls auteurs de Schiste",
+      "region": "Banyuls",
+      "millesime": "",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Moelleux/Liquoreux",
+      "emplacements": [
+        "g_e1_d_pos_1"
       ]
     }
   ],
