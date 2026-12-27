@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T17:24:52.222Z",
+  "date": "2026-12-27T17:26:10.347Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -681,6 +681,23 @@
         "esc_vrac_pos_35",
         "esc_vrac_pos_36",
         "esc_vrac_pos_37"
+      ]
+    },
+    {
+      "id": "1798392370347",
+      "domaine": "Villeclare Équation ",
+      "region": "Roussillon ",
+      "millesime": "2022",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "emplacements": [
+        "esc_vrac_pos_38",
+        "esc_vrac_pos_39",
+        "esc_vrac_pos_44",
+        "esc_vrac_pos_45",
+        "esc_vrac_pos_46",
+        "esc_vrac_pos_47"
       ]
     }
   ],
