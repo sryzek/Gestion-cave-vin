@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T16:36:18.960Z",
+  "date": "2026-12-27T16:37:43.725Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -501,7 +501,8 @@
       "envergure": "Dégustation",
       "profil": "Moelleux/Liquoreux",
       "emplacements": [
-        "g_e10_g_pos_4"
+        "g_e10_g_pos_4",
+        "g_e9_d_pos_2"
       ]
     }
   ],
