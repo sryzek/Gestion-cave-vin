@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-27T17:26:10.347Z",
+  "date": "2026-12-28T20:56:13.252Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -578,7 +578,6 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e7_g_pos_3",
         "g_e6_d_pos_3",
         "g_e5_d_pos_5",
         "g_e5_g_pos_5",
@@ -702,6 +701,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1798390249428",
+      "domaine": "Chateau Parenchere",
+      "region": "Bordeaux",
+      "millesime": "2024",
+      "couleur": "Rosé",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "idArchive": "1798491373246_mp2t2",
+      "dateSortie": "2026-12-28T20:56:13.246Z",
+      "note": 0
+    },
     {
       "id": "1793629107672",
       "domaine": "Domaine de Foujoin",
