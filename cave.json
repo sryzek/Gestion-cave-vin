@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2027-01-01T10:18:13.817Z",
+  "date": "2027-01-01T10:21:10.318Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -86,7 +86,6 @@
       "envergure": "Dégustation",
       "profil": "Puissant/Rond",
       "emplacements": [
-        "esc_vrac_pos_2",
         "esc_vrac_pos_3",
         "esc_vrac_pos_4",
         "esc_vrac_pos_5",
@@ -689,6 +688,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1792169076072",
+      "domaine": "Chateau Fernon",
+      "region": "Graves",
+      "millesime": "2019",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "idArchive": "1798798870313_xzg4c",
+      "dateSortie": "2027-01-01T10:21:10.313Z",
+      "note": 0
+    },
     {
       "id": "1792169337135",
       "domaine": "Le closVoyen",
