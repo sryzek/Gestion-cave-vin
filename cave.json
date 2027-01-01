@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2026-12-28T20:56:13.252Z",
+  "date": "2027-01-01T10:18:13.817Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -121,18 +121,6 @@
         "esc_vrac_pos_13",
         "esc_vrac_pos_14",
         "esc_vrac_pos_15"
-      ]
-    },
-    {
-      "id": "1792169337135",
-      "domaine": "Le closVoyen",
-      "region": " Bourgogne ",
-      "millesime": "2018",
-      "couleur": "Rouge",
-      "envergure": "Dégustation",
-      "profil": "Puissant/Rond",
-      "emplacements": [
-        "esc_vrac_pos_17"
       ]
     },
     {
@@ -701,6 +689,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1792169337135",
+      "domaine": "Le closVoyen",
+      "region": " Bourgogne ",
+      "millesime": "2018",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "idArchive": "1798798693809_ylqx1",
+      "dateSortie": "2027-01-01T10:18:13.809Z",
+      "note": 0
+    },
     {
       "id": "1798390249428",
       "domaine": "Chateau Parenchere",
