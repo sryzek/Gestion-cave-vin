@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2027-01-01T10:23:08.244Z",
+  "date": "2027-01-01T10:26:01.019Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -192,7 +192,6 @@
       "emplacements": [
         "esc_casier_pos_8",
         "esc_casier_pos_9",
-        "esc_casier_pos_10",
         "esc_casier_pos_11",
         "esc_casier_pos_12"
       ],
@@ -687,6 +686,20 @@
     }
   ],
   "history": [
+    {
+      "id": "1792170458788",
+      "domaine": "Allouchery perseval la reserve",
+      "region": "Champagne",
+      "millesime": "",
+      "couleur": "Effervescent",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "eff_color": "Blanc",
+      "eff_type": "Brut",
+      "idArchive": "1798799161015_4afri",
+      "dateSortie": "2027-01-01T10:26:01.015Z",
+      "note": 0
+    },
     {
       "id": "1798390121394",
       "domaine": "Château Parenchere",
