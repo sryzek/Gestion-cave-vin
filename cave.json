@@ -1,6 +1,6 @@
 {
   "version": "v7.2.0",
-  "date": "2027-01-01T16:47:18.826Z",
+  "date": "2027-01-01T18:19:33.050Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -562,7 +562,6 @@
       "envergure": "Détente",
       "profil": "Fruité/Vif",
       "emplacements": [
-        "g_e6_d_pos_3",
         "g_e5_d_pos_5",
         "g_e5_g_pos_5",
         "g_e4_g_pos_1",
@@ -685,6 +684,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1798390249428",
+      "domaine": "Chateau Parenchere",
+      "region": "Bordeaux",
+      "millesime": "2024",
+      "couleur": "Rosé",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "idArchive": "1798827573044_qidl3",
+      "dateSortie": "2027-01-01T18:19:33.045Z",
+      "note": 0
+    },
     {
       "id": "1794392841493",
       "domaine": "Château Montaudon",
