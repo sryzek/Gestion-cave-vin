@@ -1,6 +1,6 @@
 {
   "version": "v7.1.0",
-  "date": "2027-01-01T10:21:10.318Z",
+  "date": "2027-01-01T10:23:08.244Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -552,7 +552,6 @@
         "g_e2_d_pos_1",
         "g_e2_d_pos_2",
         "g_e2_d_pos_3",
-        "g_e2_d_pos_4",
         "g_e2_d_pos_5"
       ]
     },
@@ -688,6 +687,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1798390121394",
+      "domaine": "Château Parenchere",
+      "region": "Bordeaux",
+      "millesime": "2025",
+      "couleur": "Blanc",
+      "envergure": "Détente",
+      "profil": "Fruité/Vif",
+      "idArchive": "1798798988241_9t9w4",
+      "dateSortie": "2027-01-01T10:23:08.241Z",
+      "note": 0
+    },
     {
       "id": "1792169076072",
       "domaine": "Chateau Fernon",
