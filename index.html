@@ -70,6 +70,19 @@
         .chip { background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-muted); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: all 0.2s; }
         .chip.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
         .chip.mets-active { background: #e67e22; color: white; border-color: #e67e22; }
+        .chip.maturite-active { background: #2d3436; color: white; border-color: #2d3436; }
+
+        .deboucher-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .deboucher-search-wrap { flex: 1; min-width: 220px; position: relative; }
+        .deboucher-search-wrap input { width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; }
+        .deboucher-sort { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: white; color: var(--text-main); font-weight: 600; cursor: pointer; }
+        .btn-reset-filters { background: #f1f2f6; color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .btn-reset-filters:hover { background: #e2e6ea; }
+        .deboucher-count { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; font-weight: 600; }
+        .wine-slots { font-size: 11px; color: #576574; background: #f8f9fa; border: 1px dashed #dfe6e9; padding: 6px 8px; border-radius: 6px; margin-top: 8px; line-height: 1.4; }
+        .tag.tag-urgence { background: #ffeaa7; color: #d35400; }
+        .tag.tag-apogee { background: #d4edda; color: #155724; }
+        .tag.tag-jeune { background: #e3f2fd; color: #0984e3; }
 
         .wine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
         
@@ -248,7 +261,7 @@
 <body>
 
     <header>
-        <h1>🍷 Ma Cave <span style="font-size: 10px; opacity: 0.7;">v7.1.0</span></h1>
+        <h1>🍷 Ma Cave <span style="font-size: 10px; opacity: 0.7;">v7.2.0</span></h1>
         <div class="header-actions">
             <button class="header-btn" onclick="configurerGitHub()" title="Configurer GitHub (Sync Cloud)">☁️</button>
             <button class="header-btn" onclick="exporterJSON()" title="Sauvegarder en local">💾</button>
@@ -352,8 +365,22 @@
             <div id="recherche-view">
                 
                 <div class="filter-section">
+                    <div class="deboucher-toolbar">
+                        <div class="deboucher-search-wrap">
+                            <input type="text" id="search-deboucher" placeholder="🔍 Rechercher un domaine, région, millésime, couleur..." autocomplete="off" oninput="renderDeboucher()">
+                        </div>
+                        <select id="sort-deboucher" class="deboucher-sort" onchange="renderDeboucher()" title="Trier les résultats">
+                            <option value="maturite">Tri : Maturité (Urgence d'abord)</option>
+                            <option value="domaine">Tri : Domaine (A → Z)</option>
+                            <option value="millesime_asc">Tri : Millésime (Ancien → Récent)</option>
+                            <option value="millesime_desc">Tri : Millésime (Récent → Ancien)</option>
+                            <option value="stock_desc">Tri : Stock (Décroissant)</option>
+                        </select>
+                        <button type="button" class="btn-reset-filters" onclick="resetDeboucherFilters()">↺ Réinitialiser</button>
+                    </div>
+
                     <div class="filter-group">
-                        <div class="filter-title" style="color: #e67e22;">🍽️ Qu'est-ce qu'on mange ? (Accords Mets & Vins)</div>
+                        <div class="filter-title" style="color: #e67e22;">🍽️ Qu'est-ce qu'on mange ? (Accords Mets & Vins — combinable)</div>
                         <div class="chips-container" id="filter-mets">
                             <div class="chip" onclick="toggleFilterMets('ViandeRougeLegere', this)">🥩 Viande Rouge (Grillade)</div>
                             <div class="chip" onclick="toggleFilterMets('Gibier', this)">🐗 Gibier / En Sauce</div>
@@ -389,8 +416,17 @@
                             <div class="chip" onclick="toggleFilter('profil', 'Moelleux/Liquoreux', this)">🍯 Moelleux / Liquoreux</div>
                         </div>
                     </div>
+                    <div class="filter-group" style="margin-bottom: 0;">
+                        <div class="filter-title">Maturité</div>
+                        <div class="chips-container" id="filter-maturite">
+                            <div class="chip" onclick="toggleFilter('apogee', 'urgence', this)">🔥 À boire d'urgence</div>
+                            <div class="chip" onclick="toggleFilter('apogee', 'apogee', this)">✅ À l'apogée</div>
+                            <div class="chip" onclick="toggleFilter('apogee', 'jeune', this)">⏳ Encore jeune</div>
+                        </div>
+                    </div>
                 </div>
-                
+
+                <div id="deboucher-count" class="deboucher-count"></div>
                 <div class="wine-grid" id="wine-results"></div>
             </div>
 
@@ -630,7 +666,7 @@
             });
         }
 
-        const APP_VERSION = 'v7.1.0';
+        const APP_VERSION = 'v7.2.0';
         const STORAGE_KEY = 'ryzek_cave_a_vin_data';
         const HISTORY_KEY = 'ryzek_cave_a_vin_history';
         const DATE_MAJ_KEY = 'ryzek_cave_maj'; 
@@ -641,7 +677,7 @@
         let wineInventory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
         let wineHistory = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
         let sessionInventaire = []; 
-        const CURRENT_YEAR = 2026;
+        const CURRENT_YEAR = new Date().getFullYear();
 
         // --- CONFIGURATION GITHUB & ÉTAT DE SYNCHRO ---
         function getGitHubConfig() {
@@ -1089,30 +1125,47 @@
         }
 
         function toggleFilterMets(metId, element) {
-            if (activeFilters.mets !== metId) {
-                activeFilters.couleur = null; activeFilters.envergure = null; activeFilters.profil = null;
-                document.querySelectorAll('#filter-robe .chip, #filter-envergure .chip, #filter-profil .chip').forEach(c => c.classList.remove('active'));
-            }
             if (activeFilters.mets === metId) {
-                activeFilters.mets = null; if(element) element.classList.remove('mets-active');
+                activeFilters.mets = null;
+                if (element) element.classList.remove('mets-active');
             } else {
-                if(element) element.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('mets-active'));
-                activeFilters.mets = metId; if(element) element.classList.add('mets-active');
+                if (element) element.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('mets-active'));
+                activeFilters.mets = metId;
+                if (element) element.classList.add('mets-active');
             }
             renderDeboucher();
         }
 
         function toggleFilter(category, value, element) {
-            if (activeFilters.mets !== null) {
-                activeFilters.mets = null; document.querySelectorAll('#filter-mets .chip').forEach(c => c.classList.remove('mets-active'));
-            }
+            const activeClass = (category === 'apogee') ? 'maturite-active' : 'active';
             if (activeFilters[category] === value) {
-                activeFilters[category] = null; if(element) element.classList.remove('active');
+                activeFilters[category] = null;
+                if (element) element.classList.remove(activeClass);
             } else {
-                if(element) element.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-                activeFilters[category] = value; if(element) element.classList.add('active');
+                if (element) element.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove(activeClass));
+                activeFilters[category] = value;
+                if (element) element.classList.add(activeClass);
             }
             renderDeboucher();
+        }
+
+        function resetDeboucherFilters() {
+            activeFilters = { couleur: null, envergure: null, profil: null, apogee: null, mets: null };
+            const searchEl = document.getElementById('search-deboucher');
+            if (searchEl) searchEl.value = '';
+            const sortEl = document.getElementById('sort-deboucher');
+            if (sortEl) sortEl.value = 'maturite';
+            document.querySelectorAll('#tab-deboucher .chip').forEach(c => {
+                c.classList.remove('active', 'mets-active', 'maturite-active');
+            });
+            renderDeboucher();
+        }
+
+        function formatSlotLabel(slotId) {
+            const parts = slotId.split('_pos_');
+            const bloc = topologie.find(b => b.id === parts[0]);
+            const nomBloc = bloc ? bloc.nom : parts[0];
+            return `${nomBloc} #${parts[1] || ''}`;
         }
 
         function testAccordMets(wine, metType) {
@@ -1120,36 +1173,78 @@
             if (metType === 'ViandeRougeLegere') return (wine.couleur === 'Rouge' && wine.profil === 'Fruité/Vif');
             if (metType === 'Gibier') return (wine.couleur === 'Rouge' && wine.profil === 'Puissant/Rond');
             if (metType === 'Volaille') return (wine.couleur === 'Rouge' && wine.profil === 'Fruité/Vif') || (wine.couleur === 'Blanc' && wine.profil === 'Puissant/Rond');
-            if (metType === 'Poisson') return (wine.couleur === 'Blanc' && wine.profil === 'Fruité/Vif');
-            if (metType === 'Fromage') return (wine.couleur === 'Rouge' && wine.profil === 'Puissant/Rond');
+            if (metType === 'Poisson') return (wine.couleur === 'Blanc' && wine.profil === 'Fruité/Vif') || (wine.couleur === 'Effervescent' && wine.eff_type === 'Brut');
+            if (metType === 'Fromage') return (wine.couleur === 'Rouge' && wine.profil === 'Puissant/Rond') || (wine.couleur === 'Blanc' && wine.envergure === 'Dégustation') || (wine.profil === 'Moelleux/Liquoreux');
             if (metType === 'Aperitif') return wine.couleur === 'Rosé' || (wine.couleur === 'Effervescent' && wine.eff_type === 'Brut') || (wine.couleur === 'Blanc' && wine.profil === 'Fruité/Vif') || (wine.profil === 'Moelleux/Liquoreux');
-            if (metType === 'Dessert') return wine.couleur === 'Effervescent' || wine.profil === 'Moelleux/Liquoreux';
+            if (metType === 'Dessert') return (wine.couleur === 'Effervescent' && wine.eff_type === 'Demi-sec') || wine.couleur === 'Effervescent' || wine.profil === 'Moelleux/Liquoreux';
             return false;
+        }
+
+        function getMaturiteTag(maturite) {
+            if (maturite.statut === 'urgence') return '<span class="tag tag-urgence">🔥 Urgence</span>';
+            if (maturite.statut === 'apogee') return '<span class="tag tag-apogee">✅ Apogée</span>';
+            if (maturite.statut === 'jeune') return '<span class="tag tag-jeune">⏳ Jeune</span>';
+            return '';
         }
 
         function renderDeboucher() {
             const container = document.getElementById('wine-results');
+            const countEl = document.getElementById('deboucher-count');
+            const searchQuery = (document.getElementById('search-deboucher')?.value || '').toLowerCase().trim();
+            const sortBy = document.getElementById('sort-deboucher')?.value || 'maturite';
+
             container.innerHTML = '';
-            const winesWithMaturity = wineInventory.map(w => ({ ...w, maturite: calculerMaturite(w) })).filter(w => w.emplacements && w.emplacements.length > 0);
+            const winesWithMaturity = wineInventory
+                .map(w => ({ ...w, maturite: calculerMaturite(w) }))
+                .filter(w => w.emplacements && w.emplacements.length > 0);
 
             const filteredWines = winesWithMaturity.filter(wine => {
-                let match = true;
-                if (activeFilters.mets) {
-                    match = testAccordMets(wine, activeFilters.mets);
-                } else {
-                    if (activeFilters.couleur && wine.couleur !== activeFilters.couleur) match = false;
-                    if (activeFilters.envergure && wine.envergure !== activeFilters.envergure) match = false;
-                    if (activeFilters.profil && wine.profil !== activeFilters.profil) match = false;
+                if (searchQuery) {
+                    const haystack = `${wine.domaine || ''} ${wine.region || ''} ${wine.millesime || ''} ${wine.couleur || ''} ${wine.eff_color || ''} ${wine.eff_type || ''} ${wine.profil || ''} ${wine.envergure || ''}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
                 }
-                return match;
+                if (activeFilters.mets && !testAccordMets(wine, activeFilters.mets)) return false;
+                if (activeFilters.couleur && wine.couleur !== activeFilters.couleur) return false;
+                if (activeFilters.envergure && wine.envergure !== activeFilters.envergure) return false;
+                if (activeFilters.profil && wine.profil !== activeFilters.profil) return false;
+                if (activeFilters.apogee && wine.maturite.statut !== activeFilters.apogee) return false;
+                return true;
             });
 
-            if (filteredWines.length === 0) container.innerHTML = `<p style="text-align:center; padding: 20px; color: var(--text-muted);">Aucune bouteille.</p>`;
+            const maturiteRank = { urgence: 0, apogee: 1, jeune: 2, inconnu: 3 };
+            filteredWines.sort((a, b) => {
+                if (sortBy === 'maturite') {
+                    const diff = (maturiteRank[a.maturite.statut] ?? 3) - (maturiteRank[b.maturite.statut] ?? 3);
+                    if (diff !== 0) return diff;
+                    return a.domaine.localeCompare(b.domaine);
+                }
+                if (sortBy === 'millesime_asc') {
+                    return (parseInt(a.millesime, 10) || 9999) - (parseInt(b.millesime, 10) || 9999);
+                }
+                if (sortBy === 'millesime_desc') {
+                    return (parseInt(b.millesime, 10) || 0) - (parseInt(a.millesime, 10) || 0);
+                }
+                if (sortBy === 'stock_desc') {
+                    return b.emplacements.length - a.emplacements.length;
+                }
+                return a.domaine.localeCompare(b.domaine);
+            });
+
+            const totalBtl = filteredWines.reduce((sum, w) => sum + w.emplacements.length, 0);
+            if (countEl) {
+                countEl.textContent = `${filteredWines.length} référence(s) — ${totalBtl} bouteille(s) trouvée(s)`;
+            }
+
+            if (filteredWines.length === 0) {
+                container.innerHTML = `<p style="text-align:center; padding: 20px; color: var(--text-muted); grid-column: 1 / -1;">Aucune bouteille ne correspond à vos critères.</p>`;
+                return;
+            }
 
             filteredWines.forEach(wine => {
                 const stock = wine.emplacements.length;
                 let tagCouleur = wine.couleur === 'Effervescent' && wine.eff_color ? `🍾 ${wine.eff_color} ${wine.eff_type}` : wine.couleur;
-                
+                const slotsPreview = wine.emplacements.slice(0, 3).map(formatSlotLabel).join(', ') + (stock > 3 ? ` (+${stock - 3})` : '');
+
                 const card = document.createElement('div');
                 card.className = 'wine-card';
                 card.innerHTML = `
@@ -1165,9 +1260,11 @@
                             <span class="tag">${tagCouleur}</span>
                             <span class="tag">${wine.envergure || 'N/A'}</span>
                             <span class="tag">${wine.profil || 'N/A'}</span>
+                            ${getMaturiteTag(wine.maturite)}
                         </div>
+                        <div class="wine-slots">📍 ${slotsPreview}</div>
                     </div>
-                    <button class="btn-info" onclick="ouvrirPicking('${wine.id}', 'deboucher')">📍 Localiser</button>
+                    <button class="btn-info" onclick="ouvrirPicking('${wine.id}', 'deboucher')">📍 Localiser & Prélever</button>
                 `;
                 container.appendChild(card);
             });
@@ -1339,7 +1436,7 @@
         function extraireBouteille(slotId) {
             const wine = wineInventory.find(w => w.id === pickingWineId);
             if (!wine) return;
-            if (confirm("Confirmer la sortie de cette bouteille vers les Archives ?")) {
+            if (confirm(`Confirmer la sortie de ${wine.domaine} (${wine.millesime || "NV"}) depuis [${formatSlotLabel(slotId)}] vers les Archives ?`)) {
                 const archiveEntry = { ...wine, idArchive: Date.now().toString() + '_' + Math.random().toString(36).substr(2, 5), dateSortie: new Date().toISOString(), note: 0 };
                 delete archiveEntry.emplacements; 
                 wineHistory.unshift(archiveEntry); 
