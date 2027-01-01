@@ -1,6 +1,6 @@
 {
-  "version": "v7.1.0",
-  "date": "2027-01-01T10:26:01.019Z",
+  "version": "v7.2.0",
+  "date": "2027-01-01T16:47:18.826Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -384,7 +384,6 @@
       "envergure": "Dégustation",
       "profil": "Puissant/Rond",
       "emplacements": [
-        "g_e10_g_pos_5",
         "g_e9_d_pos_5",
         "g_e9_g_pos_4"
       ],
@@ -686,6 +685,20 @@
     }
   ],
   "history": [
+    {
+      "id": "1794392841493",
+      "domaine": "Château Montaudon",
+      "region": "Champagne ",
+      "millesime": "",
+      "couleur": "Effervescent",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "eff_color": "Blanc",
+      "eff_type": "Brut",
+      "idArchive": "1798822038823_otqaa",
+      "dateSortie": "2027-01-01T16:47:18.823Z",
+      "note": 0
+    },
     {
       "id": "1792170458788",
       "domaine": "Allouchery perseval la reserve",
