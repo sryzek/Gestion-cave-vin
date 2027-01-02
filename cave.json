@@ -1,6 +1,6 @@
 {
   "version": "v7.2.0",
-  "date": "2027-01-01T18:19:33.050Z",
+  "date": "2027-01-02T13:13:25.112Z",
   "inventory": [
     {
       "id": "1790788372664",
@@ -597,18 +597,6 @@
       ]
     },
     {
-      "id": "1798391071381",
-      "domaine": "Chateau Tauzies",
-      "region": "Gaillac",
-      "millesime": "2020",
-      "couleur": "Rouge",
-      "envergure": "Dégustation",
-      "profil": "Puissant/Rond",
-      "emplacements": [
-        "g_e3_g_pos_1"
-      ]
-    },
-    {
       "id": "1798391157314",
       "domaine": "Banyuls auteurs de Schiste",
       "region": "Banyuls",
@@ -684,6 +672,18 @@
     }
   ],
   "history": [
+    {
+      "id": "1798391071381",
+      "domaine": "Chateau Tauzies",
+      "region": "Gaillac",
+      "millesime": "2020",
+      "couleur": "Rouge",
+      "envergure": "Dégustation",
+      "profil": "Puissant/Rond",
+      "idArchive": "1798895605101_029l5",
+      "dateSortie": "2027-01-02T13:13:25.103Z",
+      "note": 0
+    },
     {
       "id": "1798390249428",
       "domaine": "Chateau Parenchere",
